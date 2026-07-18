@@ -1,0 +1,116 @@
+{% extends "admin/base.html" %}
+{% block title %}Documents{% endblock %}
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">DOCUMENT ADMIN</p>
+      <h1>Knowledge documents</h1>
+      <p>Upload local source files, maintain compliance metadata, and review catalog status.</p>
+    </div>
+    <a class="button button-primary" href="#upload-document">Add document</a>
+  </section>
+
+  {% if notice %}<div class="alert alert-success" role="status">{{ notice }}</div>{% endif %}
+  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+
+  <section class="metric-grid" aria-label="Catalog summary">
+    <article class="metric-card"><span>Uploaded documents</span><strong>{{ upload_count }}</strong></article>
+    <article class="metric-card"><span>Demo fixtures</span><strong>{{ fixture_count }}</strong></article>
+    <article class="metric-card"><span>Not indexed</span><strong>{{ pending_count }}</strong></article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <div><p class="eyebrow">CATALOG</p><h2>Uploaded documents</h2></div>
+    </div>
+    <form class="filter-bar" method="get" action="/admin">
+      <label>
+        <span>Search</span>
+        <input type="search" name="search" value="{{ search }}" placeholder="Title, filename, issuer, tag…">
+      </label>
+      <label>
+        <span>Category</span>
+        <select name="category">
+          <option value="">All categories</option>
+          {% for item in categories %}
+            <option value="{{ item.value }}" {% if selected_category == item.value %}selected{% endif %}>{{ item.value|replace('_', ' ')|title }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>Regulatory status</span>
+        <select name="regulatory_status">
+          <option value="">All statuses</option>
+          {% for item in statuses %}
+            <option value="{{ item.value }}" {% if selected_status == item.value %}selected{% endif %}>{{ item.value|title }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="button button-secondary" type="submit">Apply filters</button>
+      <a class="text-link" href="/admin">Reset</a>
+    </form>
+
+    {% if uploads %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Document</th><th>Classification</th><th>Version</th><th>Updated</th><th class="actions-heading">Actions</th></tr></thead>
+          <tbody>
+          {% for document in uploads %}
+            <tr>
+              <td>
+                <strong>{{ document.title }}</strong>
+                <small>{{ document.filename }} · {{ document.size_bytes|filesize }}</small>
+                {% if document.tags %}<div class="tags">{% for tag in document.tags %}<span>{{ tag }}</span>{% endfor %}</div>{% endif %}
+              </td>
+              <td>
+                <span class="status status-{{ document.regulatory_status.value }}">{{ document.regulatory_status.value }}</span>
+                <small>{{ document.category.value|replace('_', ' ')|title }}{% if document.issuer %} · {{ document.issuer }}{% endif %}</small>
+              </td>
+              <td>{{ document.version or '—' }}<small>{% if document.effective_date %}Effective {{ document.effective_date }}{% else %}No effective date{% endif %}</small></td>
+              <td>{{ document.updated_at.strftime('%d %b %Y') }}<small>{{ document.status|replace('_', ' ')|title }}</small></td>
+              <td class="actions">
+                <a href="/api/v1/documents/{{ document.id }}/content">Download</a>
+                <a href="/admin/documents/{{ document.id }}/edit">Edit</a>
+                <a class="danger-link" href="/admin/documents/{{ document.id }}/delete">Delete</a>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state"><strong>No uploaded documents match these filters.</strong><p>Add a local document below or reset the catalog filters.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="panel" id="upload-document">
+    <div class="panel-header">
+      <div><p class="eyebrow">LOCAL STORAGE</p><h2>Add a document</h2></div>
+      <span class="helper">PDF, DOCX, or TXT · maximum 20 MB</span>
+    </div>
+    <form class="document-form" method="post" action="/admin/documents" enctype="multipart/form-data">
+      <label class="field-full file-field"><span>Document file *</span><input type="file" name="file" accept=".pdf,.docx,.txt" required></label>
+      <label><span>Display title</span><input name="title" maxlength="255" placeholder="Derived from the filename if empty"></label>
+      <label><span>Category</span><select name="category">{% for item in categories %}<option value="{{ item.value }}" {% if item.value == 'other' %}selected{% endif %}>{{ item.value|replace('_', ' ')|title }}</option>{% endfor %}</select></label>
+      <label><span>Issuer</span><input name="issuer" maxlength="255" placeholder="e.g. State Bank of Vietnam"></label>
+      <label><span>Version</span><input name="version" maxlength="64" placeholder="e.g. 2.1"></label>
+      <label><span>Effective date</span><input type="date" name="effective_date"></label>
+      <label><span>Regulatory status</span><select name="regulatory_status">{% for item in statuses %}<option value="{{ item.value }}">{{ item.value|title }}</option>{% endfor %}</select></label>
+      <label class="field-full"><span>Tags</span><input name="tags" placeholder="lending, compliance, retail (comma-separated)"></label>
+      <label class="field-full"><span>Notes</span><textarea name="notes" maxlength="2000" rows="4" placeholder="Internal context about this document"></textarea></label>
+      <div class="form-actions field-full"><button class="button button-primary" type="submit">Upload document</button></div>
+    </form>
+  </section>
+
+  <section class="panel panel-muted">
+    <div class="panel-header"><div><p class="eyebrow">READ-ONLY</p><h2>Synthetic demo fixtures</h2></div><span class="helper">Used by deterministic chat examples</span></div>
+    <div class="fixture-grid">
+    {% for document in fixtures %}
+      <article><span class="status status-demo">Demo</span><h3>{{ document.title }}</h3><p>{{ document.category.value|title }} · v{{ document.version or '—' }}</p><small>{{ document.notes }}</small></article>
+    {% else %}
+      <p>No demo fixtures match these filters.</p>
+    {% endfor %}
+    </div>
+  </section>
+{% endblock %}
+

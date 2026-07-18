@@ -1,0 +1,14 @@
+{% extends "admin/base.html" %}
+{% block title %}Delete {{ document.title }}{% endblock %}
+{% block content %}
+  <a class="back-link" href="/admin">← Back to documents</a>
+  <section class="danger-card">
+    <span class="danger-icon">!</span>
+    <p class="eyebrow">PERMANENT DELETION</p>
+    <h1>Delete “{{ document.title }}”?</h1>
+    <p>This removes both the metadata record and the local file <strong>{{ document.filename }}</strong>. This action cannot be undone.</p>
+    <dl><div><dt>File size</dt><dd>{{ document.size_bytes|filesize }}</dd></div><div><dt>Uploaded</dt><dd>{{ document.uploaded_at.strftime('%d %b %Y, %H:%M UTC') }}</dd></div></dl>
+    <form method="post" action="/admin/documents/{{ document.id }}/delete" class="form-actions"><button class="button button-danger" type="submit">Delete document permanently</button><a class="button button-secondary" href="/admin">Cancel</a></form>
+  </section>
+{% endblock %}
+

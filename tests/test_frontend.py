@@ -4,7 +4,12 @@ import httpx
 import pytest
 
 from frontend.api_client import ApiClientError, RagApiClient
-from frontend.rendering import citation_heading, citation_metadata, document_summary
+from frontend.rendering import (
+    admin_url,
+    citation_heading,
+    citation_metadata,
+    document_summary,
+)
 
 
 def test_client_sends_unicode_and_conversation_id() -> None:
@@ -104,3 +109,7 @@ def test_document_summary_counts_mock_and_pending_documents() -> None:
     }
 
     assert document_summary(payload) == (2, 1)
+
+
+def test_admin_url_uses_public_origin_and_normalizes_trailing_slash() -> None:
+    assert admin_url("http://localhost:8000/") == "http://localhost:8000/admin"

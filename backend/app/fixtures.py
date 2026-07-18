@@ -1,6 +1,11 @@
 from datetime import date, datetime, timezone
 
-from backend.app.models import Citation, DocumentMetadata
+from backend.app.models import (
+    Citation,
+    DocumentCategory,
+    DocumentMetadata,
+    RegulatoryStatus,
+)
 
 
 FIXTURE_TIMESTAMP = datetime(2026, 1, 1, tzinfo=timezone.utc)
@@ -13,10 +18,18 @@ SEEDED_DOCUMENTS = [
         media_type="application/pdf",
         size_bytes=248_320,
         uploaded_at=FIXTURE_TIMESTAMP,
+        updated_at=FIXTURE_TIMESTAMP,
         source="seeded_fixture",
         status="available_mock",
+        category=DocumentCategory.POLICY,
+        issuer="Demo Retail Banking Division",
         version="2.1",
         effective_date=date(2026, 1, 15),
+        regulatory_status=RegulatoryStatus.EFFECTIVE,
+        tags=["retail lending", "credit approval"],
+        notes="Synthetic fixture for interface demonstration only.",
+        fictional=True,
+        has_file=False,
     ),
     DocumentMetadata(
         id="demo-data-handling-3-0",
@@ -25,10 +38,18 @@ SEEDED_DOCUMENTS = [
         media_type="application/pdf",
         size_bytes=184_112,
         uploaded_at=FIXTURE_TIMESTAMP,
+        updated_at=FIXTURE_TIMESTAMP,
         source="seeded_fixture",
         status="available_mock",
+        category=DocumentCategory.POLICY,
+        issuer="Demo Data Governance Office",
         version="3.0",
         effective_date=date(2026, 3, 1),
+        regulatory_status=RegulatoryStatus.EFFECTIVE,
+        tags=["customer data", "retention"],
+        notes="Synthetic fixture for interface demonstration only.",
+        fictional=True,
+        has_file=False,
     ),
     DocumentMetadata(
         id="demo-aml-monitoring-1-4",
@@ -37,10 +58,18 @@ SEEDED_DOCUMENTS = [
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         size_bytes=96_404,
         uploaded_at=FIXTURE_TIMESTAMP,
+        updated_at=FIXTURE_TIMESTAMP,
         source="seeded_fixture",
         status="available_mock",
+        category=DocumentCategory.PROCEDURE,
+        issuer="Demo Financial Crime Operations",
         version="1.4",
         effective_date=date(2025, 11, 10),
+        regulatory_status=RegulatoryStatus.EFFECTIVE,
+        tags=["AML", "alerts"],
+        notes="Synthetic fixture for interface demonstration only.",
+        fictional=True,
+        has_file=False,
     ),
     DocumentMetadata(
         id="demo-risk-classification-2-0",
@@ -49,10 +78,18 @@ SEEDED_DOCUMENTS = [
         media_type="application/pdf",
         size_bytes=315_880,
         uploaded_at=FIXTURE_TIMESTAMP,
+        updated_at=FIXTURE_TIMESTAMP,
         source="seeded_fixture",
         status="available_mock",
+        category=DocumentCategory.CIRCULAR,
+        issuer="Demo Risk Office",
         version="2.0",
         effective_date=date(2026, 2, 20),
+        regulatory_status=RegulatoryStatus.EFFECTIVE,
+        tags=["risk classification"],
+        notes="Synthetic fixture for interface demonstration only.",
+        fictional=True,
+        has_file=False,
     ),
 ]
 
@@ -107,4 +144,3 @@ CITATIONS = {
         ),
     ),
 }
-

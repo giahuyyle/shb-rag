@@ -47,6 +47,10 @@ htmlcov/
 *.pid.lock
 logs/
 
+# Persistent local application data
+data/*
+!data/.gitkeep
+
 # Jupyter
 .ipynb_checkpoints/
 

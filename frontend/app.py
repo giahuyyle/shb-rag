@@ -4,10 +4,11 @@ from typing import Any
 import streamlit as st
 
 from frontend.api_client import ApiClientError, RagApiClient
-from frontend.rendering import citation_heading, citation_metadata, document_summary
+from frontend.rendering import admin_url, citation_heading, citation_metadata, document_summary
 
 
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000")
+ADMIN_BASE_URL = os.getenv("ADMIN_BASE_URL", API_BASE_URL).rstrip("/")
 API_TIMEOUT_SECONDS = float(os.getenv("API_TIMEOUT_SECONDS", "15"))
 
 EXAMPLE_QUESTIONS = [
@@ -36,11 +37,37 @@ st.markdown(
         box-shadow: 0 2px 8px rgba(15, 42, 75, 0.04);
     }
     [data-testid="stSidebar"] { background: #0f2a4b; }
-    [data-testid="stSidebar"] * { color: #f7f9fc; }
-    [data-testid="stSidebar"] .stButton button {
-        color: #0f2a4b;
+    [data-testid="stSidebar"] h1,
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3,
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] [data-testid="stMetricLabel"],
+    [data-testid="stSidebar"] [data-testid="stMetricValue"] { color: #f7f9fc; }
+    [data-testid="stSidebar"] .stButton button,
+    [data-testid="stSidebar"] a[data-testid^="stBaseLinkButton"] {
+        color: #0f2a4b !important;
         background: white;
-        border: 0;
+        border: 1px solid #d7e0eb;
+    }
+    [data-testid="stSidebar"] .stButton button *,
+    [data-testid="stSidebar"] a[data-testid^="stBaseLinkButton"] * {
+        color: inherit !important;
+    }
+    [data-testid="stSidebar"] .stButton button:hover,
+    [data-testid="stSidebar"] a[data-testid^="stBaseLinkButton"]:hover {
+        color: #ffffff !important;
+        background: #d61f2c;
+        border-color: #d61f2c;
+    }
+    [data-testid="stSidebar"] .stButton button:focus-visible,
+    [data-testid="stSidebar"] a[data-testid^="stBaseLinkButton"]:focus-visible {
+        outline: 3px solid #f2c94c;
+        outline-offset: 2px;
+    }
+    [data-testid="stSidebar"] .stButton button:disabled {
+        color: #64748b !important;
+        background: #e9eef5;
     }
     .demo-banner {
         border: 1px solid #f2c94c;
@@ -120,8 +147,12 @@ with st.sidebar:
         st.session_state.conversation_id = None
         st.rerun()
 
-    st.link_button("Open admin API", client.docs_url, use_container_width=True)
-    st.caption("Uploads in the admin API retain metadata only and are not indexed.")
+    st.link_button(
+        "Open Document Admin",
+        admin_url(ADMIN_BASE_URL),
+        use_container_width=True,
+    )
+    st.caption("Manage persistent local documents and compliance metadata.")
 
 st.title("SHB Knowledge Assistant")
 st.markdown("Ask questions across banking policies, procedures, and regulatory documents.")
@@ -164,4 +195,3 @@ if prompt:
                 st.error(exc.message)
                 if exc.retryable:
                     st.caption("You can retry once the FastAPI service is available.")
-

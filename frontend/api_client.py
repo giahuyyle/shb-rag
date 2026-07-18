@@ -28,10 +28,6 @@ class RagApiClient:
             headers={"User-Agent": "shb-rag-streamlit/0.1.0"},
         )
 
-    @property
-    def docs_url(self) -> str:
-        return f"{self.base_url}/docs"
-
     def close(self) -> None:
         self._client.close()
 
@@ -83,4 +79,3 @@ class RagApiClient:
                 "The knowledge service returned an invalid response.",
                 code="invalid_response",
             ) from exc
-

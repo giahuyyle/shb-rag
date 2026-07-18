@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Document Admin{% endblock %} · SHB Knowledge</title>
+  <link rel="stylesheet" href="{{ url_for('admin_static', path='/admin.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/admin" aria-label="Document administration home">
+      <span class="brand-mark">SHB</span>
+      <span>
+        <strong>Knowledge Administration</strong>
+        <small>Local document catalog</small>
+      </span>
+    </a>
+    <nav aria-label="Primary navigation">
+      <a href="{{ chat_url }}">Open chat</a>
+      <a href="/docs">API docs</a>
+    </nav>
+  </header>
+  <main class="page-shell">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
+

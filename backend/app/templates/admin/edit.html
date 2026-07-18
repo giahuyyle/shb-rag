@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% block title %}Edit {{ document.title }}{% endblock %}
+{% block content %}
+  <a class="back-link" href="/admin">← Back to documents</a>
+  <section class="page-heading compact"><div><p class="eyebrow">EDIT METADATA</p><h1>{{ document.title }}</h1><p>{{ document.filename }} · {{ document.size_bytes|filesize }} · SHA-256 {{ document.sha256[:12] }}…</p></div></section>
+  <section class="panel">
+    <form class="document-form" method="post" action="/admin/documents/{{ document.id }}/edit">
+      <label class="field-full"><span>Display title *</span><input name="title" value="{{ document.title }}" minlength="1" maxlength="255" required></label>
+      <label><span>Category</span><select name="category">{% for item in categories %}<option value="{{ item.value }}" {% if document.category == item %}selected{% endif %}>{{ item.value|replace('_', ' ')|title }}</option>{% endfor %}</select></label>
+      <label><span>Regulatory status</span><select name="regulatory_status">{% for item in statuses %}<option value="{{ item.value }}" {% if document.regulatory_status == item %}selected{% endif %}>{{ item.value|title }}</option>{% endfor %}</select></label>
+      <label><span>Issuer</span><input name="issuer" value="{{ document.issuer or '' }}" maxlength="255"></label>
+      <label><span>Version</span><input name="version" value="{{ document.version or '' }}" maxlength="64"></label>
+      <label><span>Effective date</span><input type="date" name="effective_date" value="{{ document.effective_date or '' }}"></label>
+      <label><span>Ingestion status</span><input value="{{ document.status|replace('_', ' ')|title }}" disabled></label>
+      <label class="field-full"><span>Tags</span><input name="tags" value="{{ document.tags|taglist }}"></label>
+      <label class="field-full"><span>Notes</span><textarea name="notes" maxlength="2000" rows="5">{{ document.notes or '' }}</textarea></label>
+      <div class="form-actions field-full"><button class="button button-primary" type="submit">Save metadata</button><a class="button button-secondary" href="/admin">Cancel</a></div>
+    </form>
+  </section>
+{% endblock %}
+

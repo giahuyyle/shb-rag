@@ -1,6 +1,10 @@
 from typing import Any
 
 
+def admin_url(base_url: str) -> str:
+    return f"{base_url.rstrip('/')}/admin"
+
+
 def citation_heading(citation: dict[str, Any], position: int) -> str:
     version = citation.get("version", "unknown")
     clause = citation.get("clause", "not specified")
@@ -21,4 +25,3 @@ def document_summary(payload: dict[str, Any]) -> tuple[int, int]:
     indexed = sum(document.get("status") == "available_mock" for document in documents)
     pending = sum(document.get("status") == "not_indexed" for document in documents)
     return indexed, pending
-
